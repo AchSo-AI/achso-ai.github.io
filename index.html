@@ -1,0 +1,40 @@
+---
+layout: default
+---
+<section class="hero" aria-labelledby="home-title">
+  <p class="eyebrow">BUILD NOTES / 技术手记</p>
+  <h1 id="home-title">{{ site.title | escape }}</h1>
+  <p class="lede">{{ site.description | escape }}</p>
+  <a class="hero-link" href="#articles">阅读文章 <span aria-hidden="true">↓</span></a>
+</section>
+<div class="home-grid">
+  <section id="articles" aria-labelledby="articles-title">
+    <h2 id="articles-title">最新文章</h2>
+    <div class="post-list">
+      {% for post in site.posts %}
+        <article class="post-card">
+          <div class="post-meta">
+            <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+            {% for category in post.categories %}<span class="tag">{{ category | escape }}</span>{% endfor %}
+          </div>
+          <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+          <p>{{ post.description | escape }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+  <aside id="categories" aria-labelledby="categories-title">
+    <h2 id="categories-title">按分类阅读</h2>
+    {% assign categories = site.categories | sort %}
+    {% for category in categories %}
+      <div class="category-group">
+        <h3>{{ category[0] | escape }} <span>{{ category[1].size }}</span></h3>
+        <ul>
+          {% for post in category[1] %}
+            <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </aside>
+</div>
