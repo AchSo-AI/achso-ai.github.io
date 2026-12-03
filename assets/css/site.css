@@ -66,6 +66,29 @@ h1 { margin: 0; font-size: clamp(2.15rem, 7vw, 4.5rem); letter-spacing: -.035em;
 .prose pre code { padding: 0; background: none; }
 .footer { border-top: 1px solid var(--border); color: var(--muted); font-size: .88rem; }
 
+.brand small { display: block; color: var(--muted); font-size: .6rem; letter-spacing: .13em; line-height: 1; }
+.hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; gap: 2rem; }
+.hero-aside { display: grid; gap: .6rem; min-width: 0; padding: 1.4rem; border-inline-start: 1px solid var(--border); color: var(--accent); }
+.hero-aside strong { font-size: clamp(1.8rem, 5vw, 3.6rem); line-height: 1.15; }
+.hero-aside span { color: var(--muted); font-size: .78rem; letter-spacing: .09em; }
+.hero-actions, .demo-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+.quiet-link { padding: .4rem; font-weight: 600; }
+.toc, .deploy-demo, .comments { margin-block: 1.5rem; border: 1px solid var(--border); border-radius: .9rem; padding: 1.1rem 1.25rem; background: var(--surface); }
+.toc ul { margin-block: .5rem 0; padding-inline-start: 1.2rem; }
+.comments h2 { margin-top: 0; }
+.demo-buttons { margin-top: .65rem; }
+.demo-buttons button { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: .4rem .65rem; border-radius: .5rem; font: inherit; cursor: pointer; }
+.demo-buttons button[aria-pressed='true'] { border-color: var(--accent); background: var(--tint); color: var(--accent); font-weight: 700; }
+.deploy-demo p { margin-bottom: 0; }
+.prose img { max-width: 100%; height: auto; border-radius: .55rem; }
+.search-panel label { display: block; margin-block: 1.5rem .4rem; font-weight: 700; }
+.search-panel input { width: 100%; border: 1px solid var(--border); padding: .75rem .9rem; border-radius: .75rem; color: var(--text); background: var(--surface); font: inherit; }
+.search-panel :focus-visible, .demo-buttons button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#search-status { min-height: 1.65rem; color: var(--muted); }
+#search-results { list-style: none; padding: 0; }
+#search-results h2 { margin: 0 0 .55rem; font-size: 1.15rem; }
+
 @media (max-width: 45rem) {
-  .home-grid { grid-template-columns: 1fr; }
+  .home-grid, .hero { grid-template-columns: 1fr; }
+  .hero-aside { display: none; }
 }

@@ -1,0 +1,70 @@
+---
+import Site from '../layouts/Site.astro';
+---
+<Site title="全文搜索" description="搜索构建笔记中的文章。" noindex>
+  <section class="article-shell search-panel" aria-labelledby="search-title">
+    <p class="eyebrow">SEARCH / 笔记索引</p>
+    <h1 id="search-title">全文搜索</h1>
+    <p class="lede">输入文章标题或正文关键词。搜索在浏览器内完成。</p>
+    <label for="search-query">搜索关键词</label>
+    <input id="search-query" type="search" autocomplete="off" placeholder="例如：GitHub、发布、Markdown" />
+    <p id="search-status" role="status" aria-live="polite"></p>
+    <ul id="search-results" class="post-list"></ul>
+    <noscript>请启用 JavaScript 使用搜索，或返回<a href="/#articles">文章列表</a>。</noscript>
+  </section>
+</Site>
+<script>
+  type Hit = { data(): Promise<{ url: string; meta: { title?: string }; raw_excerpt: string }> };
+  type Pagefind = { search(term: string): Promise<{ results: Hit[] }> };
+  let pagefind: Promise<Pagefind> | undefined;
+  const indexPath = '/pagefind/pagefind.js';
+
+  document.addEventListener('astro:page-load', () => {
+    const input = document.querySelector<HTMLInputElement>('#search-query');
+    const results = document.querySelector<HTMLUListElement>('#search-results');
+    const status = document.querySelector<HTMLElement>('#search-status');
+    if (!input || !results || !status || input.dataset.ready) return;
+    input.dataset.ready = 'true';
+    let revision = 0;
+    let timer: number;
+    async function search(term: string, request: number) {
+      if (!results || !status || !input) return;
+      try {
+        const engine = await (pagefind ??= import(/* @vite-ignore */ indexPath).catch(error => {
+          pagefind = undefined;
+          throw error;
+        }));
+        const { results: matches } = await engine.search(term);
+        const hits = await Promise.all(matches.slice(0, 12).map(hit => hit.data()));
+        if (request !== revision || !input.isConnected) return;
+        status.textContent = matches.length ? `找到 ${matches.length} 篇文章` : '没有找到匹配文章，试试更短的关键词。';
+        const items = hits.map(hit => {
+          const url = new URL(hit.url, window.location.origin);
+          if (url.origin !== window.location.origin || !url.pathname.startsWith('/posts/')) return null;
+          const item = document.createElement('li');
+          item.className = 'post-card';
+          const heading = document.createElement('h2');
+          const link = document.createElement('a');
+          link.href = url.pathname;
+          link.textContent = hit.meta.title || url.pathname;
+          heading.append(link);
+          const excerpt = document.createElement('p');
+          excerpt.textContent = hit.raw_excerpt;
+          item.append(heading, excerpt);
+          return item;
+        });
+        results.replaceChildren(...items.filter((item): item is HTMLLIElement => item !== null));
+      } catch {
+        if (request === revision && input.isConnected) status.textContent = '搜索索引暂时不可用，请稍后再试或查看文章列表。';
+      }
+    }
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      const term = input.value.trim();
+      const request = ++revision;
+      results.replaceChildren();
+      status.textContent = term ? '正在搜索…' : '';
+      if (term) timer = window.setTimeout(() => void search(term, request), 180);
+    });
+  });
+</script>

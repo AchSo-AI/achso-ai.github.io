@@ -1,0 +1,29 @@
+---
+const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID;
+const categoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
+const category = import.meta.env.PUBLIC_GISCUS_CATEGORY;
+const repo = 'AchSo-AI/achso-ai.github.io';
+---
+<section class="comments" aria-label="文章讨论">
+  <h2>讨论</h2>
+  {repoId && categoryId && category ? (
+    <div class="giscus" data-repo={repo} data-repo-id={repoId} data-category={category} data-category-id={categoryId}></div>
+  ) : <a href={`https://github.com/${repo}/discussions`}>到 GitHub Discussions 交流 ↗</a>}
+</section>
+<script>
+  function loadComments() {
+    const host = document.querySelector<HTMLElement>('.giscus[data-repo-id]');
+    if (!host || host.childElementCount) return;
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    Object.assign(script.dataset, host.dataset, {
+      mapping: 'pathname', strict: '1', reactionsEnabled: '1',
+      emitMetadata: '0', inputPosition: 'bottom', theme: 'preferred_color_scheme',
+      lang: 'zh-CN', loading: 'lazy',
+    });
+    host.append(script);
+  }
+  document.addEventListener('astro:page-load', loadComments);
+</script>

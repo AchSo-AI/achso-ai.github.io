@@ -1,0 +1,47 @@
+---
+import Site from '../layouts/Site.astro';
+import { formatDate, getPublishedPosts, postHref } from '../posts';
+const posts = await getPublishedPosts();
+const categories = [...new Set(posts.flatMap(({ data }) => data.categories))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+---
+<Site>
+  <section class="hero" aria-labelledby="home-title">
+    <div>
+      <p class="eyebrow">ACH SO AI / 技术手记</p>
+      <h1 id="home-title">构建笔记</h1>
+      <p class="lede">记录技术实践。把踩过的坑，写成下一次可用的步骤。</p>
+      <div class="hero-actions">
+        <a class="hero-link" href="#articles">阅读文章 <span aria-hidden="true">↓</span></a>
+        <a class="quiet-link" href="/search/">搜索笔记 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="hero-aside" aria-hidden="true"><span>01 / FIELD NOTES</span><strong>想法<br />到实现</strong><span>写完，再迭代。</span></div>
+  </section>
+  <div class="home-grid">
+    <section id="articles" aria-labelledby="articles-title">
+      <h2 id="articles-title">最新文章</h2>
+      <div class="post-list">
+        {posts.map(({ data }) => (
+          <article class="post-card">
+            <div class="post-meta">
+              <time datetime={formatDate(data.date)}>{formatDate(data.date)}</time>
+              {data.categories.map(category => <span class="tag">{category}</span>)}
+            </div>
+            <h3><a href={postHref(data.slug)}>{data.title}</a></h3>
+            <p>{data.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <aside id="categories" aria-labelledby="categories-title">
+      <h2 id="categories-title">按分类阅读</h2>
+      {categories.map(category => {
+        const entries = posts.filter(({ data }) => data.categories.includes(category));
+        return <div class="category-group">
+          <h3>{category} <span>{entries.length}</span></h3>
+          <ul>{entries.map(({ data }) => <li><a href={postHref(data.slug)}>{data.title}</a></li>)}</ul>
+        </div>;
+      })}
+    </aside>
+  </div>
+</Site>

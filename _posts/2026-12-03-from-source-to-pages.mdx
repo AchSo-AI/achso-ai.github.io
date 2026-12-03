@@ -1,0 +1,23 @@
+---
+title: "给静态博客装上自动发布流水线"
+slug: from-source-to-pages
+description: "从源码、静态产物到 GitHub Pages：用一个交互示例走完 Astro 博客的发布过程。"
+date: 2026-12-03
+categories: [建站]
+---
+
+import DeployFlow from '../src/components/DeployFlow.jsx';
+
+## 从手工发布到自动构建
+
+写博客时最希望反复做的是写文章，而不是打包和上传。从 `main` 提交一篇文章，交给 GitHub Actions 构建站点，再把构建产物同步到 `gh-pages`。两个分支分别保存可编辑的源码和可直接访问的网页。
+
+<DeployFlow client:load />
+
+## 为什么还能搜索和交互？
+
+GitHub Pages 不运行 Node 服务。搜索索引由 Pagefind 在发布前生成，真正检索发生在读者浏览器里。文章本身先生成 HTML，只有显式标成 `client:load` 的示例组件需要额外下载客户端脚本。
+
+## 如何确认发布的就是这一版？
+
+上线后用未登录窗口检查首页、文章直达链接和站内搜索。也可以在仓库 Actions 对照构建与部署记录，并查看 `gh-pages` 上对应的静态产物。
